@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
+import { readdirSync, readFileSync } from 'node:fs'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -17,6 +18,29 @@ export default defineConfig({
   plugins: [
     vue(),
     vueDevTools(),
+    {
+      name: 'pdf-preview-assets',
+      apply: 'build',
+      generateBundle() {
+        const root = new URL('./node_modules/pdfjs-dist/', import.meta.url)
+        for (const folder of ['cmaps', 'standard_fonts', 'wasm', 'iccs']) {
+          for (const name of readdirSync(new URL(`${folder}/`, root))) {
+            if (name.startsWith('quickjs')) continue
+            const path = `${folder}/${name}`
+            this.emitFile({
+              type: 'asset',
+              fileName: `pdfjs/${path}`,
+              source: readFileSync(new URL(path, root)),
+            })
+          }
+        }
+        this.emitFile({
+          type: 'asset',
+          fileName: 'pdfjs/LICENSE',
+          source: readFileSync(new URL('LICENSE', root)),
+        })
+      },
+    },
     {
       name: 'page-metadata',
       enforce: 'post',

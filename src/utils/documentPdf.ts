@@ -2,7 +2,7 @@ import { PDFDocument } from 'pdf-lib'
 import { compressDocument, type CompressionOptions, type DocumentImage } from './documents'
 import { minimumDocumentJpeg } from './jpeg'
 
-async function assemble(pages: Blob[], signal: AbortSignal) {
+export async function assemble(pages: Blob[], signal: AbortSignal) {
   const pdf = await PDFDocument.create({ updateMetadata: false })
   for (const page of pages) {
     signal.throwIfAborted()

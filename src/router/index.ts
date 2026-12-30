@@ -7,6 +7,9 @@ const toolViews = {
   '/kompres': () => import('@/views/CompressView.vue'),
   '/pas-foto': () => import('@/views/PhotoView.vue'),
   '/watermark': () => import('@/views/WatermarkView.vue'),
+  '/scan': () => import('@/views/ScanView.vue'),
+  '/atur-pdf': () => import('@/views/PdfView.vue'),
+  '/cetak': () => import('@/views/PrintView.vue'),
 }
 
 const router = createRouter({

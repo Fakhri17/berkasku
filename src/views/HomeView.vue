@@ -152,6 +152,18 @@ h2 svg {
   background: #9de4c7;
 }
 
+.scan {
+  background: #ffb29c;
+}
+
+.pages {
+  background: #a9d9ff;
+}
+
+.print {
+  background: #ffc3df;
+}
+
 .icons {
   display: flex;
   justify-content: space-between;

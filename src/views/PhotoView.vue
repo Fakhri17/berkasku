@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { printPhoto } from '@/utils/photoTransfer'
 import FileSizeLimit from '@/components/FileSizeLimit.vue'
 import ToolIcon from '@/components/ToolIcon.vue'
 import { usePassportPhoto } from '@/composables/usePassportPhoto'
@@ -9,6 +11,7 @@ import { backgrounds, photoSizes } from '@/utils/passportPhoto'
 defineProps<{ title: string }>()
 
 const picker = ref<HTMLInputElement>()
+const router = useRouter()
 const camera = ref<HTMLInputElement>()
 const {
   photo,
@@ -233,6 +236,14 @@ const { position, dragging, zoom, move, pointerDown, pointerMove, pointerUp, res
         <small class="status" role="status">
           {{ output ? `Ukuran hasil: ${fileSize(output.bytes)}` : loading }}
         </small>
+        <button
+          v-if="output"
+          class="print-link"
+          type="button"
+          @click="printPhoto(router, output.blob, size)"
+        >
+          Susun foto ini di lembar cetak →
+        </button>
       </section>
     </form>
   </div>
@@ -243,6 +254,13 @@ const { position, dragging, zoom, move, pointerDown, pointerMove, pointerUp, res
 <style scoped>
 .tool.photo {
   --tool-color: #ccc1ff;
+}
+
+.print-link {
+  margin-top: 10px;
+  padding: 10px;
+  text-decoration: underline;
+  font-weight: bold;
 }
 
 .picker {

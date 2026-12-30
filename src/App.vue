@@ -225,7 +225,7 @@ footer a {
   font-weight: 700;
 }
 
-@media (min-width: 760px) {
+@media (min-width: 1060px) {
   .header-content {
     min-height: 84px;
   }
@@ -246,7 +246,7 @@ footer a {
   nav.open {
     display: flex;
     width: auto;
-    gap: clamp(24px, 3.2vw, 46px);
+    gap: clamp(18px, 2vw, 28px);
     padding: 0;
   }
 

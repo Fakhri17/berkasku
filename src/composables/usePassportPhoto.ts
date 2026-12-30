@@ -21,7 +21,7 @@ export function usePassportPhoto() {
   const loading = ref('')
   const error = ref('')
   const outputError = ref('')
-  const output = ref<{ url: string; bytes: number; dpi: number }>()
+  const output = ref<{ url: string; bytes: number; dpi: number; blob: Blob }>()
   const busy = computed(() => !!loading.value)
   const crop = usePhotoCrop(photo, size)
   const settings = computed(() => {
@@ -128,6 +128,7 @@ export function usePassportPhoto() {
             return
           }
           output.value = {
+            blob: result.blob,
             url: URL.createObjectURL(result.blob),
             bytes: result.blob.size,
             dpi: result.dpi,
