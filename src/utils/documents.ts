@@ -7,9 +7,9 @@ export type DocumentImage = {
 }
 
 export const compressionLevels = {
-  Low: { quality: 92, hint: 'Jaga detail gambar dan teks kecil.' },
-  Medium: { quality: 78, hint: 'Seimbang antara kualitas dan ukuran file.' },
-  High: { quality: 55, hint: 'File lebih kecil, detail halus bisa berkurang.' },
+  Low: { quality: 96, hint: 'Jaga detail gambar dan teks kecil.' },
+  Medium: { quality: 88, hint: 'Seimbang antara kualitas dan ukuran file.' },
+  High: { quality: 68, hint: 'File lebih kecil, detail halus bisa berkurang.' },
 }
 
 export type CompressionOptions = {

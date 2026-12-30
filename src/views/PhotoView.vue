@@ -4,7 +4,7 @@ import FileSizeLimit from '@/components/FileSizeLimit.vue'
 import ToolIcon from '@/components/ToolIcon.vue'
 import { usePassportPhoto } from '@/composables/usePassportPhoto'
 import { fileSize } from '@/utils/documents'
-import { backgrounds, dpi, photoSizes } from '@/utils/passportPhoto'
+import { backgrounds, photoSizes } from '@/utils/passportPhoto'
 
 defineProps<{ title: string }>()
 
@@ -15,6 +15,10 @@ const {
   canvas,
   crop,
   size,
+  resolution,
+  availableDpi,
+  dpi,
+  pixels,
   background,
   maxBytes,
   loading,
@@ -35,7 +39,7 @@ const { position, dragging, zoom, move, pointerDown, pointerMove, pointerUp, res
       <div class="tool-icon"><ToolIcon name="photo" /></div>
       <div>
         <h1>{{ title }}</h1>
-        <p>Atur posisi dan warna latar foto, lalu unduh JPG siap cetak 300 DPI.</p>
+        <p>Atur posisi dan warna latar foto, lalu unduh JPG siap cetak hingga 600 DPI.</p>
       </div>
     </div>
 
@@ -177,7 +181,23 @@ const { position, dragging, zoom, move, pointerDown, pointerMove, pointerUp, res
               {{ option.label }}
             </label>
           </div>
-          <small>{{ size.width }} × {{ size.height }} piksel · {{ dpi }} DPI</small>
+        </fieldset>
+        <fieldset>
+          <legend>Resolusi cetak</legend>
+          <div class="levels resolution">
+            <label
+              v-for="option in ['Otomatis', '300 DPI']"
+              :key="option"
+              :class="{ active: resolution === option }"
+            >
+              <input v-model="resolution" type="radio" name="resolution" :value="option" />
+              {{ option }}
+            </label>
+          </div>
+          <small>{{ pixels.width }} × {{ pixels.height }} piksel · {{ dpi }} DPI</small>
+          <small v-if="availableDpi < 300" class="invalid">
+            Foto bisa terlihat buram. Kurangi perbesaran atau pilih foto beresolusi lebih tinggi.
+          </small>
         </fieldset>
 
         <fieldset :disabled="busy || !photo">
@@ -335,6 +355,10 @@ canvas {
   border: 0;
   text-decoration: underline;
   font-size: 14px;
+}
+
+.resolution {
+  grid-template-columns: 1fr 1fr;
 }
 
 .swatches {

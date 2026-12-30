@@ -5,7 +5,7 @@
 | Halaman | Cara pakai |
 | --- | --- |
 | [Kompres Dokumen](https://berkasku-cv.netlify.app/kompres) | Pilih satu atau beberapa JPG/PNG. Urutkan, putar, atau hapus gambar. Unduh JPG per gambar atau satu PDF gabungan. |
-| [Pas Foto](https://berkasku-cv.netlify.app/pas-foto) | Pilih foto dari galeri atau kamera HP. Geser dan perbesar foto, pilih ukuran cetak dan latar, lalu unduh JPG 300 DPI. |
+| [Pas Foto](https://berkasku-cv.netlify.app/pas-foto) | Pilih foto dari galeri atau kamera HP. Geser dan perbesar foto, pilih ukuran cetak dan latar, lalu unduh JPG hingga 600 DPI. |
 | [Watermark](https://berkasku-cv.netlify.app/watermark) | Atur teks, warna, ukuran, transparansi, sudut, dan pengulangan. Pilih **Blok area** dan tarik kotak hitam di atas data yang ingin ditutup. |
 
 ## Ukuran dan kualitas
@@ -13,7 +13,7 @@
 - **Low** mempertahankan lebih banyak detail, **Medium** menjadi pilihan awal, dan **High** mengutamakan ukuran kecil. Aktifkan **Batasi ukuran file** jika portal menetapkan batas tertentu.
 - 1 KB = 1.024 byte. Batas berlaku untuk setiap JPG atau keseluruhan PDF. Aplikasi memeriksa ukuran hasil sebelum menyediakan unduhan.
 - Util `src/utils/jpeg.ts` mencari kualitas JPEG dengan pencarian biner. Jika perlu, kompresi dokumen juga mengurangi dimensi. Batas keterbacaan merupakan perkiraan. Periksa teks kecil di pratinjau.
-- Pas foto mempertahankan dimensi cetak: 2×3 cm (236×354 piksel), 3×4 cm (354×472), dan 4×6 cm (472×709). Jika batas terlalu kecil, naikkan batas sesuai saran aplikasi.
+- Pas foto mempertahankan ukuran cetak 2×3, 3×4, atau 4×6 cm. Mode **Otomatis** memilih 300–600 DPI sesuai resolusi area yang dipotong. Jika batas file terlalu ketat, aplikasi mencoba 300 DPI. Pilih **300 DPI** untuk dimensi tetap (236×354, 354×472, atau 472×709 piksel).
 - Watermark dan blok menyatu dengan piksel hasil. Format dan dimensi gambar dipertahankan. Area transparan pada PNG diberi latar putih. Periksa hasil unduhan dan pastikan seluruh bagian sensitif tertutup sebelum membagikannya.
 
 ## Privasi dan kompatibilitas

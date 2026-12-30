@@ -113,6 +113,7 @@ export function renderDocument(
   if (!ctx) throw new Error('Gambar tidak dapat diproses.')
   ctx.fillStyle = 'white'
   ctx.fillRect(0, 0, width, height)
+  ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(image, 0, 0, width, height)
   drawText(ctx, mark)
   // Gambar blok terakhir dengan opasitas penuh, terlepas dari transparansi watermark.
@@ -136,7 +137,7 @@ export async function exportDocument(
           else reject(new Error('Gagal menyimpan gambar.'))
         },
         type,
-        0.94,
+        1,
       )
     })
   } finally {

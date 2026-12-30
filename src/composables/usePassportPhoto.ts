@@ -1,6 +1,13 @@
 import { computed, onUnmounted, ref, shallowRef, watch, watchEffect } from 'vue'
-import { compressJpeg } from '@/utils/jpeg'
-import { backgrounds, dpi, photoSizes, renderPhoto, type PhotoSize } from '@/utils/passportPhoto'
+import {
+  backgrounds,
+  exportPhoto,
+  photoPixels,
+  photoSizes,
+  renderPhoto,
+  sourceDpi,
+  type PhotoSize,
+} from '@/utils/passportPhoto'
 import { usePhotoCrop } from './usePhotoCrop'
 
 export function usePassportPhoto() {
@@ -8,14 +15,33 @@ export function usePassportPhoto() {
   const mask = shallowRef<HTMLCanvasElement>()
   const canvas = ref<HTMLCanvasElement>()
   const size = ref<PhotoSize>(photoSizes[1])
+  const resolution = ref('Otomatis')
   const background = ref<keyof typeof backgrounds>('Asli')
   const maxBytes = ref<number | null>()
   const loading = ref('')
   const error = ref('')
   const outputError = ref('')
-  const output = ref<{ url: string; bytes: number }>()
+  const output = ref<{ url: string; bytes: number; dpi: number }>()
   const busy = computed(() => !!loading.value)
   const crop = usePhotoCrop(photo, size)
+  const settings = computed(() => {
+    if (!photo.value) return
+    return {
+      photo: photo.value,
+      size: size.value,
+      position: { ...crop.position },
+      color: backgrounds[background.value],
+      mask: mask.value,
+    }
+  })
+  const availableDpi = computed(() =>
+    photo.value ? Math.round(sourceDpi(photo.value, size.value, crop.position.zoom)) : 300,
+  )
+  const targetDpi = computed(() =>
+    resolution.value === 'Otomatis' ? Math.max(300, Math.min(600, availableDpi.value)) : 300,
+  )
+  const dpi = computed(() => output.value?.dpi ?? targetDpi.value)
+  const pixels = computed(() => photoPixels(size.value, dpi.value))
   const controller = new AbortController()
   const { signal } = controller
 
@@ -80,43 +106,32 @@ export function usePassportPhoto() {
 
   watchEffect(
     () => {
-      if (canvas.value && photo.value) {
-        renderPhoto(
-          canvas.value,
-          photo.value,
-          size.value,
-          crop.position,
-          backgrounds[background.value],
-          mask.value,
-        )
-      }
+      if (canvas.value && settings.value) renderPhoto(canvas.value, settings.value)
     },
     { flush: 'post' },
   )
 
   watch(
-    [photo, size, background, crop.position, crop.dragging, maxBytes, busy],
-    (_, __, onCleanup) => {
+    [settings, crop.dragging, maxBytes, busy, targetDpi],
+    ([current, dragging, limit, loading, density], _, onCleanup) => {
       output.value = undefined
       outputError.value = ''
-      const limit = maxBytes.value
-      if (!photo.value || limit === null || busy.value || crop.dragging.value) return
+      if (!current || limit === null || loading || dragging) return
       const encoding = new AbortController()
       const timer = window.setTimeout(async () => {
-        if (!canvas.value) return
         try {
-          const result = await compressJpeg(canvas.value, limit, {
-            allowResize: false,
-            dpi,
-            signal: encoding.signal,
-          })
+          const result = await exportPhoto(current, density, limit, encoding.signal)
           if (encoding.signal.aborted) return
           if (!result.blob) {
             const minimum = Math.ceil(result.minimumBytes / 1024)
             outputError.value = `Agar foto tetap 300 DPI, naikkan batas ke ${minimum} KB atau lebih.`
             return
           }
-          output.value = { url: URL.createObjectURL(result.blob), bytes: result.blob.size }
+          output.value = {
+            url: URL.createObjectURL(result.blob),
+            bytes: result.blob.size,
+            dpi: result.dpi,
+          }
         } catch {
           if (!encoding.signal.aborted) outputError.value = 'JPG gagal dibuat. Coba foto lain.'
         }
@@ -134,6 +149,10 @@ export function usePassportPhoto() {
     canvas,
     crop,
     size,
+    resolution,
+    availableDpi,
+    dpi,
+    pixels,
     background,
     maxBytes,
     loading,

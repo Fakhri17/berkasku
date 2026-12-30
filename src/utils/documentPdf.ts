@@ -21,24 +21,29 @@ export async function compressPdf(
   onProgress: (step: string) => void,
 ) {
   const pages: Blob[] = []
-  if (maxBytes === undefined) {
-    for (const input of inputs) {
-      signal.throwIfAborted()
-      onProgress(`Mengompres halaman ${pages.length + 1} dari ${inputs.length}…`)
-      const { blob } = await compressDocument(input, { quality }, signal)
-      if (!blob) throw new Error('Halaman gagal diproses.')
-      pages.push(blob)
-    }
-    return { pdf: await assemble(pages, signal), pages }
+  let total = 0
+  for (const input of inputs) {
+    signal.throwIfAborted()
+    onProgress(`Mengompres halaman ${pages.length + 1} dari ${inputs.length}…`)
+    const { blob } = await compressDocument(input, { quality }, signal)
+    if (!blob) throw new Error('Halaman gagal diproses.')
+    pages.push(blob)
+    total += blob.size
+  }
+  if (maxBytes === undefined || total <= maxBytes) {
+    const pdf = await assemble(pages, signal)
+    if (maxBytes === undefined || pdf.size <= maxBytes) return { pdf, pages }
   }
 
   const minimums: Blob[] = []
-  for (const input of inputs) {
+  for (const [index, input] of inputs.entries()) {
     signal.throwIfAborted()
     onProgress(`Mengukur halaman ${minimums.length + 1} dari ${inputs.length}…`)
     const image = await createImageBitmap(input.file)
     try {
-      minimums.push(await minimumDocumentJpeg(image, input.rotation))
+      const minimum = await minimumDocumentJpeg(image, input.rotation)
+      const page = pages[index]!
+      minimums.push(page.size <= minimum.size ? page : minimum)
     } finally {
       image.close()
     }
@@ -48,19 +53,24 @@ export async function compressPdf(
   const minimumPdf = await assemble(minimums, signal)
   if (minimumPdf.size > maxBytes) return { minimumBytes: minimumPdf.size }
 
-  let extra = maxBytes - minimumPdf.size - 64 * inputs.length
+  let extra = Math.max(0, maxBytes - minimumPdf.size - 64 * inputs.length)
+  let remaining = total - minimums.reduce((sum, page) => sum + page.size, 0)
   for (const [index, input] of inputs.entries()) {
     signal.throwIfAborted()
-    onProgress(`Mengompres halaman ${index + 1} dari ${inputs.length}…`)
+    onProgress(`Menyesuaikan halaman ${index + 1} dari ${inputs.length}…`)
     const minimum = minimums[index]!
-    const budget = minimum.size + Math.floor(extra / (inputs.length - index))
-    const result =
-      budget > minimum.size
-        ? await compressDocument(input, { quality, maxBytes: budget }, signal)
-        : null
-    const page = result?.blob ?? minimum
-    pages.push(page)
-    extra -= page.size - minimum.size
+    const gap = pages[index]!.size - minimum.size
+    if (!gap) continue
+    const budget = minimum.size + Math.floor(extra * (gap / remaining))
+    remaining -= gap
+    if (budget < pages[index]!.size) {
+      const result =
+        budget > minimum.size
+          ? await compressDocument(input, { quality, maxBytes: budget }, signal)
+          : null
+      pages[index] = result?.blob ?? minimum
+    }
+    extra -= pages[index]!.size - minimum.size
   }
   const pdf = await assemble(pages, signal)
   return pdf.size <= maxBytes ? { pdf, pages } : { pdf: minimumPdf, pages: minimums }

@@ -8,7 +8,7 @@ export const pages: Record<PagePath, { title: string; description: string }> = {
   '/': {
     title: 'berkasku.cv – Siapkan Berkas Lamaran Kerja dan CPNS',
     description:
-      'Kompres dokumen, buat pas foto 300 DPI, dan tambahkan watermark KTP untuk lamaran kerja atau CPNS. File diproses di perangkatmu tanpa diunggah ke server.',
+      'Kompres dokumen, buat pas foto hingga 600 DPI, dan tambahkan watermark KTP untuk lamaran kerja atau CPNS. File diproses di perangkatmu tanpa diunggah ke server.',
   },
   '/kompres': {
     title: 'Kompres JPG dan PNG atau Gabungkan Jadi PDF | berkasku.cv',
@@ -18,7 +18,7 @@ export const pages: Record<PagePath, { title: string; description: string }> = {
   '/pas-foto': {
     title: 'Buat Pas Foto 2×3, 3×4, dan 4×6 cm | berkasku.cv',
     description:
-      'Potong pas foto dan ganti latar menjadi merah, biru, atau putih di perangkatmu. Unduh JPG siap cetak 300 DPI dengan batas ukuran opsional.',
+      'Potong pas foto dan ganti latar menjadi merah, biru, atau putih di perangkatmu. Unduh JPG siap cetak hingga 600 DPI dengan batas ukuran opsional.',
   },
   '/watermark': {
     title: 'Watermark KTP dan Dokumen | berkasku.cv',

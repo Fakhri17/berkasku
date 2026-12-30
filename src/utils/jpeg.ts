@@ -1,24 +1,21 @@
-type Source = ImageBitmap | HTMLCanvasElement
-
 type JpegOptions = {
-  rotation?: number
-  maxQuality?: number
+  maxQuality: number
+  minimum?: number
+  signal: AbortSignal
   dpi?: number
-  allowResize?: boolean
-  signal?: AbortSignal
 }
 
 export type JpegResult = { blob: Blob } | { blob: null; minimumBytes: number }
 
 const minQuality = 45
 
-function smallestScale(source: Source) {
+function smallestScale(source: ImageBitmap) {
   const long = Math.max(source.width, source.height)
   const short = Math.min(source.width, source.height)
   return Math.min(1, Math.max(1100 / long, 640 / short))
 }
 
-function draw(source: Source, scale: number, rotation: number) {
+function draw(source: ImageBitmap, scale: number, rotation: number) {
   const canvas = document.createElement('canvas')
   const width = Math.max(1, Math.round(source.width * scale))
   const height = Math.max(1, Math.round(source.height * scale))
@@ -65,12 +62,12 @@ async function encode(canvas: HTMLCanvasElement, quality: number, dpi?: number) 
   return new Blob([header, jpeg.slice(start)], { type: jpeg.type })
 }
 
-export async function thumbnail(source: Source) {
+export async function thumbnail(source: ImageBitmap) {
   const scale = Math.min(1, 160 / Math.max(source.width, source.height))
   return encode(draw(source, scale, 0), 80)
 }
 
-export async function minimumDocumentJpeg(source: Source, rotation: number) {
+export async function minimumDocumentJpeg(source: ImageBitmap, rotation: number) {
   const canvas = draw(source, smallestScale(source), rotation)
   try {
     return await encode(canvas, minQuality)
@@ -79,44 +76,55 @@ export async function minimumDocumentJpeg(source: Source, rotation: number) {
   }
 }
 
-export async function compressJpeg(
-  source: Source,
+export async function fitJpeg(
+  canvas: HTMLCanvasElement,
   maxBytes: number | undefined,
-  { rotation = 0, maxQuality = 94, allowResize = true, signal, dpi }: JpegOptions = {},
+  { maxQuality, minimum = minQuality, signal, dpi }: JpegOptions,
 ): Promise<JpegResult> {
   if (maxBytes !== undefined && (!Number.isSafeInteger(maxBytes) || maxBytes < 1)) {
     throw new RangeError('Batas ukuran tidak valid.')
   }
-  const floor = allowResize ? smallestScale(source) : 1
+  signal.throwIfAborted()
+  const highest = await encode(canvas, maxQuality, dpi)
+  if (maxBytes === undefined || highest.size <= maxBytes) return { blob: highest }
+
+  signal.throwIfAborted()
+  let best = await encode(canvas, minimum, dpi)
+  if (best.size > maxBytes) return { blob: null, minimumBytes: best.size }
+  let low = minimum + 1
+  let high = maxQuality - 1
+  while (low <= high) {
+    signal.throwIfAborted()
+    const mid = Math.floor((low + high) / 2)
+    const candidate = await encode(canvas, mid, dpi)
+    if (candidate.size <= maxBytes) {
+      best = candidate
+      low = mid + 1
+    } else {
+      high = mid - 1
+    }
+  }
+  return { blob: best }
+}
+
+export async function compressJpeg(
+  source: ImageBitmap,
+  maxBytes: number | undefined,
+  options: { rotation: number; maxQuality: number; signal: AbortSignal },
+): Promise<JpegResult> {
+  const floor = smallestScale(source)
   let scale = 1
 
   while (true) {
-    signal?.throwIfAborted()
-    const canvas = draw(source, scale, rotation)
+    options.signal.throwIfAborted()
+    const canvas = draw(source, scale, options.rotation)
     try {
-      const highest = await encode(canvas, maxQuality, dpi)
-      if (maxBytes === undefined || highest.size <= maxBytes) return { blob: highest }
-
-      const lowest = await encode(canvas, minQuality, dpi)
-      if (lowest.size <= maxBytes) {
-        let best = lowest
-        let low = minQuality + 1
-        let high = maxQuality - 1
-        while (low <= high) {
-          signal?.throwIfAborted()
-          const mid = Math.floor((low + high) / 2)
-          const candidate = await encode(canvas, mid, dpi)
-          if (candidate.size <= maxBytes) {
-            best = candidate
-            low = mid + 1
-          } else {
-            high = mid - 1
-          }
-        }
-        return { blob: best }
-      }
-      if (scale === floor) return { blob: null, minimumBytes: lowest.size }
-      scale = Math.max(floor, scale * Math.min(0.9, Math.sqrt(maxBytes / lowest.size)))
+      const result = await fitJpeg(canvas, maxBytes, {
+        ...options,
+        minimum: scale === floor ? minQuality : Math.min(60, options.maxQuality),
+      })
+      if (result.blob || scale === floor || maxBytes === undefined) return result
+      scale = Math.max(floor, scale * Math.min(0.95, Math.sqrt(maxBytes / result.minimumBytes)))
     } finally {
       canvas.width = 0
     }
