@@ -6,10 +6,10 @@ import ToolIcon from '@/components/ToolIcon.vue'
 <template>
   <section class="hero" aria-labelledby="headline">
     <div>
-      <h1 id="headline">Berkas rapi,<br /><span class="accent">siap unggah.</span></h1>
+      <h1 id="headline">Urus berkas<br /><span class="accent">di sini aja.</span></h1>
       <p class="intro">
-        Siapkan dokumen dan pas foto untuk lamaran kerja atau seleksi CPNS langsung dari
-        perangkatmu.
+        Untuk kerja, kuliah, atau keperluan sehari-hari, kamu bisa atur PDF, kompres gambar,
+        dan bikin pas foto langsung dari HP atau laptop.
       </p>
       <p class="privacy">
         <svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true">

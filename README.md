@@ -1,6 +1,6 @@
 # berkasku.cv
 
-[Buka aplikasi](https://berkasku-cv.netlify.app/) untuk menyiapkan dokumen lamaran kerja dan seleksi CPNS. Semua pengolahan gambar berlangsung di browser tanpa akun atau backend.
+[Buka aplikasi](https://berkasku-cv.netlify.app/) untuk mengelola dokumen, PDF, dan foto untuk kerja, kuliah, atau keperluan sehari-hari. Semua berkas diproses langsung di browser tanpa perlu akun.
 
 | Halaman | Cara pakai |
 | --- | --- |

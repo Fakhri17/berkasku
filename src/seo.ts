@@ -6,9 +6,9 @@ export type PagePath = '/' | (typeof tools)[number]['path']
 
 export const pages: Record<PagePath, { title: string; description: string }> = {
   '/': {
-    title: 'berkasku.cv – Siapkan Berkas Lamaran Kerja dan CPNS',
+    title: 'berkasku.cv – Kelola Dokumen, PDF, dan Foto',
     description:
-      'Scan dan kompres dokumen, atur PDF, buat dan cetak pas foto, serta tambahkan watermark KTP untuk lamaran kerja atau CPNS. Semua diproses di perangkatmu.',
+      'Siapkan berkas untuk kerja, kuliah, dan kebutuhan sehari-hari. Scan dokumen, atur PDF, kompres gambar, buat pas foto, dan tambahkan watermark di perangkatmu.',
   },
   '/kompres': {
     title: 'Kompres JPG dan PNG atau Gabungkan Jadi PDF | berkasku.cv',
